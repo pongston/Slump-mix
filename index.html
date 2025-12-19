@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Slump Adjustment Calculator (Pro)</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f4f7f6; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .card { border-radius: 15px; border: none; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .header-section { background: #007bff; color: white; padding: 20px; border-radius: 15px 15px 0 0; }
+        .result-box { background: #ffffff; border-left: 5px solid #007bff; padding: 12px; border-radius: 5px; margin-bottom: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .highlight-green { background: #d4edda; border-left-color: #28a745; }
+        .highlight-blue { background: #cfe2ff; border-left-color: #0d6efd; }
+        label { font-weight: 600; color: #495057; font-size: 0.9rem; margin-bottom: 5px; }
+    </style>
+</head>
+<body>
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="header-section text-center">
+                    <h3>โปรแกรมคำนวณปรับค่า Slump</h3>
+                    <p class="mb-0">Concrete Mix Design By pongston</p>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row g-3">
+                        <div class="col-md-3 col-6">
+                            <label>Cement (kg)</label>
+                            <input type="number" id="cement" class="form-control" placeholder="เช่น 350" oninput="calculate()">
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <label>Water (kg)</label>
+                            <input type="number" id="water" class="form-control" placeholder="เช่น 180" oninput="calculate()">
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <label>Old Slump (cm)</label>
+                            <input type="number" id="oldSlump" class="form-control" placeholder="เดิม" oninput="calculate()">
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <label>New Slump (cm)</label>
+                            <input type="number" id="newSlump" class="form-control" placeholder="ต้องการ" oninput="calculate()">
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="p-3 border rounded">
+                                <label class="text-primary">Admixtures (kg)</label>
+                                <div class="row g-2">
+                                    <div class="col-6">
+                                        <input type="number" id="admix1808" class="form-control" placeholder="1808 (kg)" oninput="calculate()">
+                                    </div>
+                                    <div class="col-6">
+                                        <input type="number" id="admix182" class="form-control" placeholder="182 (kg)" oninput="calculate()">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="p-3 border rounded">
+                                <label class="text-success">Sand Moisture</label>
+                                <div class="row g-2">
+                                    <div class="col-7">
+                                        <input type="number" id="sandWeight" class="form-control" placeholder="น้ำหนักทราย (kg)" oninput="calculate()">
+                                    </div>
+                                    <div class="col-5">
+                                        <input type="number" id="sandMoisture" class="form-control" placeholder="Moist %" oninput="calculate()">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <div class="result-section">
+                        <h5 class="mb-3 font-weight-bold">สรุปผลการคำนวณ:</h5>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="result-box">
+                                    <small class="text-muted">น้ำในทรายที่ต้องหักออก (Moisture):</small>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <strong id="moistureWater" class="text-danger">-</strong>
+                                        <span class="badge bg-danger">kg</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="result-box">
+                                    <small class="text-muted">w/c New (รวมน้ำยา):</small>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <strong id="wcNew">-</strong>
+                                        <span class="badge bg-secondary">Ratio</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="result-box highlight-green py-3 mt-2">
+                            <div class="row align-items-center">
+                                <div class="col-7">
+                                    <h5 class="mb-0">น้ำที่ต้องเติมจริง:</h5>
+                                    <small class="text-muted">(หักน้ำยาและน้ำในทรายแล้ว)</small>
+                                </div>
+                                <div class="col-5 text-end">
+                                    <h2 class="mb-0 text-success" id="waterFinal">-</h2>
+                                    <strong>kg</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <p class="text-center mt-3 text-muted small">* สูตรคำนวณ: [น้ำตาม Slump] - [น้ำยา] - [น้ำในทราย]<br>อ้างอิง Bell Korat</p>
+        </div>
+    </div>
+</div>
+
+<script>
+function calculate() {
+    // ดึงค่า Input
+    const cement = parseFloat(document.getElementById('cement').value) || 0;
+    const water = parseFloat(document.getElementById('water').value) || 0;
+    const oldSlump = parseFloat(document.getElementById('oldSlump').value) || 0;
+    const newSlump = parseFloat(document.getElementById('newSlump').value) || 0;
+    
+    const admix1808 = parseFloat(document.getElementById('admix1808').value) || 0;
+    const admix182 = parseFloat(document.getElementById('admix182').value) || 0;
+    
+    const sandWeight = parseFloat(document.getElementById('sandWeight').value) || 0;
+    const sandMoisture = parseFloat(document.getElementById('sandMoisture').value) || 0;
+
+    if (cement > 0 && water > 0) {
+        // 1. คำนวณน้ำที่เปลี่ยนตาม Slump (1cm = 2kg)
+        const slumpDiff = newSlump - oldSlump;
+        const targetWater = water + (slumpDiff * 2);
+
+        // 2. คำนวณน้ำที่มีในทราย (kg)
+        const waterInSand = (sandWeight * sandMoisture) / 100;
+
+        // 3. คำนวณน้ำเติมจริง (หักน้ำยา kg และ น้ำในทราย kg ออก)
+        const waterFinal = targetWater - admix1808 - admix182 - waterInSand;
+
+        // 4. คำนวณ w/c (โดยทั่วไปนับ น้ำยา เป็นส่วนหนึ่งของน้ำในทางปฏิบัติบางที่)
+        const wcNew = targetWater / cement;
+
+        // แสดงผล
+        document.getElementById('moistureWater').innerText = waterInSand.toFixed(2);
+        document.getElementById('wcNew').innerText = wcNew.toFixed(3);
+        document.getElementById('waterFinal').innerText = waterFinal.toFixed(2);
+    }
+}
+</script>
+
+</body>
+</html>
